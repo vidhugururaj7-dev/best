@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Particle Universe — Hand-Controlled 3D Particle Simulation</title>
+</head>
+<body>
+  <canvas id="simCanvas"></canvas>
+  <canvas id="overlayCanvas"></canvas>
+  <video id="webcamVideo" playsinline muted></video>
+  <div id="flash"></div>
+
+  <!-- Start Screen -->
+  <section id="startScreen" class="start-screen">
+    <span class="start-kicker">Interactive WebGL · GPGPU · Hand Tracking</span>
+    <h1>Particle Universe</h1>
+    <p class="start-sub">Raise your hands.</p>
+
+    <div class="start-controls">
+      <select id="startQuality" aria-label="Particle Quality">
+        <option value="low">Low (65k particles)</option>
+        <option value="medium">Medium (150k particles)</option>
+        <option value="high" selected>High (262k particles)</option>
+      </select>
+      <button id="startBtn" class="btn-primary" type="button">Start</button>
+    </div>
+
+    <p class="privacy-note">
+      Your camera is processed locally. Nothing is recorded or uploaded.
+    </p>
+    <p id="startStatus" class="start-status" role="status"></p>
+  </section>
+
+  <!-- Loading Overlay -->
+  <div id="loadingOverlay" class="loading-overlay" aria-live="polite">
+    <div class="spinner" aria-hidden="true"></div>
+    <p id="loadingText" class="loading-text">Loading hand tracking…</p>
+  </div>
+
+  <!-- Status Toast -->
+  <div id="toast" class="toast" role="status"></div>
+
+  <!-- Subtle Gesture Indicator -->
+  <div id="gestureLabel" class="gesture-label" aria-live="polite">Show me your hands.</div>
+
+  <!-- Minimal Glass HUD -->
+  <nav id="hud" class="hud" aria-label="Simulation Controls">
+    <button id="guideBtn" type="button" data-active="false">
+      <span class="btn-label">Gestures</span>
+    </button>
+
+    <button id="soundBtn" type="button" data-active="false">
+      <span class="btn-label">Sound: Off</span>
+    </button>
+
+    <button id="skeletonBtn" type="button" data-active="false">
+      <span class="btn-label">Hands: Off</span>
+    </button>
+
+    <select id="hudQuality" aria-label="Particle Quality">
+      <option value="low">Low (65k)</option>
+      <option value="medium">Medium (150k)</option>
+      <option value="high" selected>High (262k)</option>
+    </select>
+
+    <div class="capture-wrap">
+      <button id="captureBtn" type="button" data-recording="false">
+        <span class="btn-label">Capture</span>
+      </button>
+      <div id="captureMenu" class="capture-menu" role="menu">
+        <button id="shotBtn" type="button" role="menuitem">Screenshot (PNG)</button>
+        <button id="recBtn" type="button" role="menuitem">Record 10s (WebM)</button>
+      </div>
+    </div>
+
+    <button id="fsBtn" type="button">
+      <span class="btn-label">Fullscreen</span>
+    </button>
+  </nav>
+
+  <!-- Gesture Guide Modal -->
+  <div id="guideModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="guideTitle">Hand Gestures</h2>
+        <button id="guideClose" type="button" aria-label="Close gesture guide">Close</button>
+      </div>
+      <div id="guideGrid" class="guide-grid"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
