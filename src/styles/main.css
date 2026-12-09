@@ -1,0 +1,599 @@
+:root {
+  --bg: #02030a;
+  --text: #eef2ff;
+  --muted: rgba(232, 236, 255, 0.68);
+  --glass: rgba(10, 14, 34, 0.56);
+  --glass-strong: rgba(8, 11, 28, 0.86);
+  --border: rgba(255, 255, 255, 0.16);
+  --accent: #7aa7ff;
+  --accent-glow: rgba(122, 167, 255, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', 'Sora', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#overlayCanvas {
+  pointer-events: none;
+  z-index: 2;
+}
+
+#webcamVideo {
+  position: fixed;
+  width: 2px;
+  height: 2px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#flash {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  background: radial-gradient(circle at center, #ffffff 0%, #c8dcff 55%, transparent 100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.15s ease-out;
+}
+
+/* ---------- Start Screen ---------- */
+.start-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 24px;
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 55%, rgba(16, 28, 86, 0.32) 0%, rgba(2, 3, 10, 0.72) 72%);
+  backdrop-filter: blur(2px);
+  transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+
+.start-screen.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.start-kicker {
+  font-size: 0.78rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--accent);
+  opacity: 0.9;
+}
+
+.start-screen h1 {
+  font-weight: 200;
+  font-size: clamp(2.4rem, 7.5vw, 5.4rem);
+  letter-spacing: 0.04em;
+  line-height: 1.05;
+  text-shadow: 0 0 42px rgba(122, 167, 255, 0.3);
+}
+
+.start-sub {
+  font-size: clamp(1rem, 2.2vw, 1.35rem);
+  font-weight: 300;
+  color: rgba(238, 242, 255, 0.9);
+}
+
+.start-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.privacy-note {
+  max-width: 44ch;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.start-status {
+  min-height: 1.2em;
+  font-size: 0.85rem;
+  color: #ffb899;
+}
+
+/* ---------- Loading Overlay ---------- */
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: rgba(2, 3, 10, 0.78);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+.loading-overlay.visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.spinner {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.14);
+  border-top-color: var(--accent);
+  animation: spin 0.85s linear infinite;
+}
+
+.loading-text {
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+/* ---------- Buttons & Selects ---------- */
+button,
+select {
+  font: inherit;
+  color: var(--text);
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.52rem 1rem;
+  cursor: pointer;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+button:hover:not(:disabled),
+select:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+button:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+select option {
+  background: #0c1026;
+  color: #eef2ff;
+}
+
+.btn-primary {
+  padding: 0.82rem 2.3rem;
+  font-size: 1.05rem;
+  font-weight: 500;
+  background: rgba(122, 167, 255, 0.24);
+  border-color: var(--accent);
+  box-shadow: 0 0 28px var(--accent-glow);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: rgba(122, 167, 255, 0.38);
+}
+
+/* ---------- Subtle Bottom Gesture Label ---------- */
+.gesture-label {
+  position: fixed;
+  left: 50%;
+  bottom: 78px;
+  transform: translateX(-50%);
+  z-index: 6;
+  padding: 0.36rem 1rem;
+  border-radius: 999px;
+  background: rgba(6, 9, 24, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  font-size: clamp(0.85rem, 1.8vw, 1.02rem);
+  font-weight: 300;
+  letter-spacing: 0.08em;
+  color: rgba(238, 242, 255, 0.88);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.gesture-label.visible {
+  opacity: 1;
+}
+
+/* ---------- Glass HUD ---------- */
+.hud {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  width: min(95vw, 760px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+
+.hud.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.hud button,
+.hud select {
+  font-size: 0.82rem;
+  padding: 0.48rem 0.92rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hud button[data-active='true'] {
+  background: rgba(122, 167, 255, 0.25);
+  border-color: var(--accent);
+}
+
+.hud button[data-recording='true'] {
+  background: rgba(255, 92, 92, 0.28);
+  border-color: #ff6b6b;
+}
+
+.capture-wrap {
+  position: relative;
+}
+
+.capture-menu {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  transform: translateX(-50%) translateY(6px);
+  min-width: 190px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 16px;
+  background: var(--glass-strong);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+}
+
+.capture-menu.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+.capture-menu button {
+  width: 100%;
+  justify-content: flex-start;
+  border-radius: 10px;
+  border-color: transparent;
+  background: transparent;
+}
+
+.capture-menu button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: transparent;
+}
+
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-10px);
+  z-index: 15;
+  padding: 0.55rem 1.15rem;
+  border-radius: 999px;
+  background: var(--glass-strong);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(14px);
+  font-size: 0.85rem;
+  color: var(--text);
+  text-align: center;
+  max-width: min(92vw, 520px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ---------- Gesture Guide Modal ---------- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 16;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(2, 3, 10, 0.65);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.24s ease, visibility 0.24s ease;
+}
+
+.modal-backdrop.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.modal-card {
+  width: min(94vw, 720px);
+  max-height: min(84vh, 660px);
+  overflow-y: auto;
+  background: var(--glass-strong);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 22px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.modal-header h2 {
+  font-weight: 300;
+  font-size: 1.25rem;
+  letter-spacing: 0.04em;
+}
+
+.guide-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.guide-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.guide-icon {
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  color: #9ec0ff;
+}
+
+.g-icon {
+  width: 42px;
+  height: 42px;
+  overflow: visible;
+}
+
+.guide-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 3px;
+}
+
+.guide-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.guide-effect {
+  font-size: 0.76rem;
+  color: var(--accent);
+}
+
+.guide-copy p {
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+/* ---------- Animated Gesture SVG Keyframes ---------- */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin-slow {
+  transform-origin: 24px 24px;
+  animation: spin 7s linear infinite;
+}
+
+.pulse-ring {
+  transform-origin: 24px 24px;
+  animation: pulseScale 2.4s ease-in-out infinite;
+}
+
+@keyframes pulseScale {
+  0%, 100% {
+    transform: rotate(-22deg) scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: rotate(-22deg) scale(0.82);
+    opacity: 0.55;
+  }
+}
+
+.burst-ring {
+  transform-origin: 24px 24px;
+  animation: supernovaRing 1.8s ease-out infinite;
+}
+
+@keyframes supernovaRing {
+  0% {
+    transform: scale(0.4);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+}
+
+.beam-glow {
+  animation: beamPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes beamPulse {
+  0%, 100% {
+    stroke-width: 2.2;
+    opacity: 0.75;
+  }
+  50% {
+    stroke-width: 4;
+    opacity: 1;
+  }
+}
+
+.expand-left {
+  animation: shiftLeft 1.8s ease-in-out infinite;
+}
+.expand-right {
+  animation: shiftRight 1.8s ease-in-out infinite;
+}
+
+@keyframes shiftLeft {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(-4px); }
+}
+@keyframes shiftRight {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(4px); }
+}
+
+.tilt-float {
+  transform-origin: 24px 24px;
+  animation: floatTilt 3.2s ease-in-out infinite;
+}
+
+@keyframes floatTilt {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(6deg); }
+}
+
+.comet-tail {
+  stroke-dashoffset: 0;
+  animation: cometDash 1.5s linear infinite;
+}
+
+@keyframes cometDash {
+  0% { opacity: 0.45; }
+  50% { opacity: 1; }
+  100% { opacity: 0.45; }
+}
+
+.wave-inner {
+  transform-origin: 24px 24px;
+  animation: ripple 1.7s ease-out infinite;
+}
+.wave-outer {
+  transform-origin: 24px 24px;
+  animation: ripple 1.7s ease-out 0.35s infinite;
+}
+
+@keyframes ripple {
+  0% {
+    transform: scale(0.5);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+}
+
+/* ---------- Mobile Responsiveness ---------- */
+@media (max-width: 640px) {
+  .gesture-label {
+    bottom: 112px;
+  }
+  .hud {
+    bottom: 12px;
+    gap: 6px;
+  }
+  .hud button,
+  .hud select {
+    font-size: 0.76rem;
+    padding: 0.42rem 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
